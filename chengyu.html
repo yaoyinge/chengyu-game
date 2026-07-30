@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 成语填空小挑战</title>
+    <style>
+        :root {
+            --bg: #f5f0eb;
+            --card-bg: #fffef9;
+            --primary: #5b7b94;
+            --primary-light: #7ba3c3;
+            --accent: #f0974b;
+            --success: #5a9e6f;
+            --error: #d4686a;
+            --text: #3d3a35;
+            --text-light: #6b6560;
+            --border: #e0d9d0;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.10);
+            --input-bg: #faf8f4;
+            --gold: #e8a840;
+            --correct-glow: #c8f0d4;
+            --error-glow: #fdd4d5;
+            --font-cn: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', 'STHeiti', system-ui, -apple-system, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-cn);
+            background: linear-gradient(160deg, #f0ebe3 0%, #e8e0d5 30%, #f3efe8 60%, #eae3d9 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -180px;
+            right: -120px;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(240, 151, 75, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+        body::after {
+            content: '';
+            position: fixed;
+            bottom: -150px;
+            left: -100px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(91, 123, 148, 0.07) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ========== 欢迎页面 ========== */
+        .welcome-screen {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
+            padding: 48px 28px 40px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            opacity: 1;
+            transform: scale(1);
+        }
+        .welcome-screen.hidden {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+            pointer-events: none;
+        }
+        .welcome-icon {
+            font-size: 64px;
+            margin-bottom: 10px;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+        .welcome-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+        .welcome-subtitle {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-bottom: 28px;
+            line-height: 1.6;
+            letter-spacing: 0.03em;
+        }
+        .welcome-features {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 32px;
+            width: 100%;
+        }
+        .feature-item {
+            background: #fdfbf6;
+            border-radius: 16px;
+            padding: 14px 16px;
+            flex: 1 1 100px;
+            max-width: 120px;
+            border: 1px solid #e8e1d7;
+            transition: transform 0.2s;
+        }
+        .feature-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+        }
+        .feature-emoji {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .feature-text {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #5b4e3a;
+        }
+        .btn-start {
+            font-family: var(--font-cn);
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 16px 48px;
+            border-radius: 40px;
+            border: none;
+            cursor: pointer;
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(240, 151, 75, 0.4);
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn-start:hover {
+            background: #e88a3a;
+            box-shadow: 0 12px 28px rgba(240, 151, 75, 0.5);
+            transform: translateY(-2px);
+        }
+        .btn-start:active {
+            transform: scale(0.96);
+        }
+
+        /* ========== 游戏主容器 ========== */
+        .main-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 520px;
+            background: var(--card-bg);
+            border-radius: 28px;
+            box-shadow: var(--shadow-lg);
+            padding: 36px 28px 30px;
+            transition: all 0.4s ease;
+            opacity: 0;
+            transform: translateY(20px);
+            display: none;
+            flex-direction: column;
+        }
+        .main-container.visible {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 顶部装饰条 */
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70%;
+            height: 4px;
+            background: linear-gradient(90deg, #e8a840, #f0974b, #e8a840);
+            border-radius: 0 0 8px 8px;
+            opacity: 0.7;
+        }
+
+        /* 标题 */
+        .title-area {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .title-icon {
+            font-size: 42px;
+            display: block;
+            margin-bottom: 2px;
+            animation: float 3s ease-in-out infinite;
+        }
+        .title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 0.04em;
+            margin: 0;
+        }
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-top: 2px;
+            letter-spacing: 0.03em;
+        }
+
+        /* 得分面板 */
+        .score-panel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin: 16px 0 20px;
+            padding: 14px 20px;
+            background: #fdfbf7;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+        }
+        .score-item {
+            text-align: center;
+            min-width: 60px;
+        }
+        .score-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+        .score-value.combo-active {
+            color: var(--accent);
+            animation: pulse 0.6s ease-in-out;
+        }
+        @keyframes pulse {
+            0%,
+            100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.25);
+            }
+        }
+        .score-label {
+            font-size: 0.78rem;
+            color: var(--text-light);
+            letter-spacing: 0.03em;
+        }
+        .score-divider {
+            width: 1px;
+            height: 28px;
+            background: #e0d9d0;
+            border-radius: 1px;
+        }
+
+        /* 连击标识 */
+        .combo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            background: #fff8f1;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid #f5d5b0;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .combo-badge.visible {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .combo-badge.fire {
+            animation: comboFire 0.5s ease-out;
+        }
+        @keyframes comboFire {
+            0% {
+                transform: scale(0.6);
+                opacity: 0;
+            }
+            60% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* 成语展示区 */
+        .idiom-display-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 10px 0 18px;
+            padding: 20px 10px;
+            min-height: 80px;
+        }
+        .idiom-char {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: var(--text);
+            width: 56px;
+            height: 64px;
+            background: #fdfbf6;
+            border-radius: 12px;
+            border: 1.5px solid #e8e1d7;
+            user-select: none;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+        .idiom-input-slot {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .idiom-input-slot input {
+            display: block;
+            width: 56px;
+            height: 64px;
+            font-size: 2.4rem;
+            font-weight: 700;
+            text-align: center;
+            font-family: var(--font-cn);
+            border: 2.5px dashed #c4bbb0;
+            border-radius: 12px;
+            background: var(--input-bg);
+            color: var(--text);
+            outline: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            caret-color: var(--accent);
+            letter-spacing: 0;
+            padding: 0;
+            line-height: 64px;
+        }
+        .idiom-input-slot input:focus {
+            border-color: var(--accent);
+            border-style: solid;
+            background: #fffefb;
+            box-shadow: 0 0 0 6px rgba(240, 151, 75, 0.10);
+            transform: translateY(-2px);
+        }
+        .idiom-input-slot input.correct {
+            border-color: var(--success) !important;
+            border-style: solid !important;
+            background: #eafaf1 !important;
+            color: var(--success) !important;
+            box-shadow: 0 0 0 8px rgba(90, 158, 111, 0.12) !important;
+            animation: correctPop 0.5s ease-out;
+        }
+        @keyframes correctPop {
+            0% {
+                transform: scale(1.15);
+            }
+            60% {
+                transform: scale(0.95);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        .idiom-input-slot input.wrong {
+            border-color: var(--error) !important;
+            border-style: solid !important;
+            background: #fef5f5 !important;
+            color: var(--error) !important;
+            box-shadow: 0 0 0 8px rgba(212, 104, 106, 0.12) !important;
+            animation: shake 0.5s ease-out;
+        }
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            15% {
+                transform: translateX(-6px);
+            }
+            30% {
+                transform: translateX(6px);
+            }
+            45% {
+                transform: translateX(-5px);
+            }
+            60% {
+                transform: translateX(4px);
+            }
+            75% {
+                transform: translateX(-2px);
+            }
+            90% {
+                transform: translateX(1px);
+            }
+        }
+
+        /* 反馈信息 */
+        .feedback-area {
+            text-align: center;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+        .feedback-msg {
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            padding: 8px 18px;
+            border-radius: 22px;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        .feedback-msg.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .feedback-msg.success {
+            color: #3d7a4f;
+            background: #e6f7ec;
+        }
+        .feedback-msg.fail {
+            color: #a84548;
+            background: #fef0f0;
+        }
+        .feedback-msg.info {
+            color: #7a6530;
+            background: #fef9ed;
+        }
+
+        /* 释义显示 */
+        .meaning-area {
+            text-align: center;
+            min-height: 36px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+        .meaning-text {
+            font-size: 0.9rem;
+            color: #8a7e6e;
+            letter-spacing: 0.03em;
+            line-height: 1.5;
+            padding: 6px 16px;
+            background: #fdfbf7;
+            border-radius: 14px;
+            display: inline-block;
+            border: 1px dashed #e0d9d0;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: all 0.4s ease;
+        }
+        .meaning-text.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .meaning-text .label-tag {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #a09070;
+            margin-right: 4px;
+        }
+
+        /* 按钮区 */
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        button {
+            font-family: var(--font-cn);
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            padding: 11px 22px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            outline: none;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .btn-submit {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(240, 151, 75, 0.3);
+            font-size: 1rem;
+            padding: 13px 32px;
+        }
+        .btn-submit:hover:not(:disabled) {
+            background: #e88a3a;
+            box-shadow: 0 6px 20px rgba(240, 151, 75, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-submit:disabled {
+            background: #d5c8b8;
+            color: #b5a898;
+            cursor: not-allowed;
+            box-shadow: none;
+            pointer-events: none;
+        }
+        .btn-hint {
+            background: #fff;
+            color: var(--text-light);
+            border: 1.5px solid #ddd5c8;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        .btn-hint:hover {
+            border-color: #c4b8a5;
+            color: #5b4e3a;
+            background: #fdfaf5;
+        }
+        .btn-hint.used {
+            opacity: 0.5;
+            pointer-events: none;
+            border-color: #e0d9d0;
+            color: #c5bdb0;
+        }
+        .btn-skip {
+            background: transparent;
+            color: #a09888;
+            border: 1.5px solid transparent;
+            font-size: 0.88rem;
+        }
+        .btn-skip:hover {
+            color: #6b6050;
+            border-color: #ddd5c8;
+            background: #fdfbf7;
+        }
+        .btn-next {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(91, 123, 148, 0.3);
+            font-size: 1rem;
+            padding: 13px 28px;
+        }
+        .btn-next:hover {
+            background: #4e6e83;
+            box-shadow: 0 6px 20px rgba(91, 123, 148, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-reset {
+            background: #fff;
+            color: #8a7e6e;
+            border: 1.5px solid #e0d9d0;
+            font-size: 0.85rem;
+            padding: 9px 18px;
+        }
+        .btn-reset:hover {
+            border-color: #c4b8a5;
+            color: #5b4e3a;
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .welcome-screen {
+                padding: 32px 18px 28px;
+            }
+            .welcome-title {
+                font-size: 1.8rem;
+            }
+            .welcome-icon {
+                font-size: 48px;
+            }
+            .welcome-features {
+                gap: 8px;
+            }
+            .feature-item {
+                padding: 12px 10px;
+                max-width: 90px;
+            }
+            .btn-start {
+                font-size: 1.1rem;
+                padding: 14px 38px;
+            }
+            .main-container {
+                padding: 26px 14px 22px;
+                border-radius: 22px;
+            }
+            .title {
+                font-size: 1.5rem;
+            }
+            .title-icon {
+                font-size: 34px;
+            }
+            .idiom-char {
+                font-size: 2rem;
+                width: 44px;
+                height: 52px;
+                border-radius: 10px;
+            }
+            .idiom-input-slot input {
+                font-size: 1.9rem;
+                width: 44px;
+                height: 52px;
+                border-radius: 10px;
+                line-height: 52px;
+            }
+            .idiom-display-area {
+                gap: 5px;
+                padding: 14px 4px;
+            }
+            .score-panel {
+                gap: 10px;
+                padding: 10px 12px;
+            }
+            .score-value {
+                font-size: 1.3rem;
+            }
+            button {
+                font-size: 0.85rem;
+                padding: 10px 16px;
+                border-radius: 22px;
+            }
+            .btn-submit,
+            .btn-next {
+                font-size: 0.9rem;
+                padding: 11px 22px;
+            }
+            .feedback-msg {
+                font-size: 0.9rem;
+                padding: 6px 14px;
+            }
+        }
+        @media (max-width: 360px) {
+            .welcome-screen {
+                padding: 24px 14px 20px;
+            }
+            .welcome-title {
+                font-size: 1.5rem;
+            }
+            .welcome-features {
+                flex-direction: column;
+                align-items: center;
+            }
+            .feature-item {
+                max-width: 140px;
+            }
+            .idiom-char {
+                font-size: 1.6rem;
+                width: 36px;
+                height: 44px;
+                border-radius: 8px;
+            }
+            .idiom-input-slot input {
+                font-size: 1.5rem;
+                width: 36px;
+                height: 44px;
+                border-radius: 8px;
+                line-height: 44px;
+            }
+            .idiom-display-area {
+                gap: 3px;
+            }
+            .score-panel {
+                gap: 6px;
+                padding: 8px 10px;
+            }
+            .score-value {
+                font-size: 1.1rem;
+            }
+            .score-label {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== 欢迎页面 ========== -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <span class="welcome-icon">📖</span>
+        <h1 class="welcome-title">成语填空小挑战</h1>
+        <p class="welcome-subtitle">补全成语，积累词汇<br>适合小学、初中学生</p>
+        <div class="welcome-features">
+            <div class="feature-item">
+                <span class="feature-emoji">🎯</span>
+                <span class="feature-text">常用成语</span>
+            </div>
+            <div class="feature-item">
+                <span class="feature-emoji">⭐</span>
+                <span class="feature-text">得分挑战</span>
+            </div>
+            <div class="feature-item">
+                <span class="feature-emoji">💡</span>
+                <span class="feature-text">提示释义</span>
+            </div>
+        </div>
+        <button class="btn-start" id="btnStart">✨ 开始挑战</button>
+    </div>
+
+    <!-- ========== 游戏主容器 ========== -->
+    <div class="main-container" id="mainContainer">
+        <!-- 标题 -->
+        <div class="title-area">
+            <span class="title-icon">📖</span>
+            <h1 class="title">成语填空小挑战</h1>
+            <p class="subtitle">补全成语，看看你能得多少分！</p>
+        </div>
+
+        <!-- 得分面板 -->
+        <div class="score-panel">
+            <div class="score-item">
+                <div class="score-value" id="totalScore">0</div>
+                <div class="score-label">⭐ 总分</div>
+            </div>
+            <div class="score-divider"></div>
+            <div class="score-item">
+                <div class="score-value" id="correctCount">0</div>
+                <div class="score-label">✅ 正确</div>
+            </div>
+            <div class="score-divider"></div>
+            <div class="score-item">
+                <div class="score-value" id="totalCount">0</div>
+                <div class="score-label">📝 总题数</div>
+            </div>
+            <span class="combo-badge" id="comboBadge">🔥 连击×0</span>
+        </div>
+
+        <!-- 成语展示区 -->
+        <div class="idiom-display-area" id="idiomDisplay"></div>
+
+        <!-- 反馈信息 -->
+        <div class="feedback-area">
+            <span class="feedback-msg" id="feedbackMsg"></span>
+        </div>
+
+        <!-- 释义显示 -->
+        <div class="meaning-area">
+            <span class="meaning-text" id="meaningText"></span>
+        </div>
+
+        <!-- 按钮区 -->
+        <div class="btn-row" id="btnRow">
+            <button class="btn-hint" id="btnHint" title="查看成语释义（使用后得分减半）">💡 提示</button>
+            <button class="btn-submit" id="btnSubmit" disabled>✏️ 提交答案</button>
+            <button class="btn-skip" id="btnSkip" title="跳过此题，不得分">跳过 ›</button>
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+            <button class="btn-next" id="btnNext" style="display:none;">▶ 下一题</button>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+            <button class="btn-reset" id="btnReset">🔄 重新开始</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== 成语库 ====================
+            const idiomBank = [
+                { idiom: '一心一意', meaning: '形容心思、意念专一，没有其他杂念。' },
+                { idiom: '三心二意', meaning: '形容心思不专一，犹犹豫豫。' },
+                { idiom: '画蛇添足', meaning: '比喻做了多余的事，反而弄巧成拙。' },
+                { idiom: '守株待兔', meaning: '比喻不主动努力，抱着侥幸心理等待机会。' },
+                { idiom: '掩耳盗铃', meaning: '比喻自己欺骗自己，以为别人不知道。' },
+                { idiom: '亡羊补牢', meaning: '比喻出了问题后及时想办法补救，免得继续受损失。' },
+                { idiom: '井底之蛙', meaning: '比喻见识短浅、眼界狭窄的人。' },
+                { idiom: '狐假虎威', meaning: '比喻借着别人的威势来吓唬人。' },
+                { idiom: '叶公好龙', meaning: '比喻表面上喜欢某种事物，实际上害怕它。' },
+                { idiom: '刻舟求剑', meaning: '比喻拘泥于成规、不知变通。' },
+                { idiom: '拔苗助长', meaning: '比喻违背事物发展规律，急于求成反而坏事。' },
+                { idiom: '对牛弹琴', meaning: '比喻对不懂道理的人讲道理，白费口舌。' },
+                { idiom: '画龙点睛', meaning: '比喻在关键处用几句话点明要旨，使内容更加生动有力。' },
+                { idiom: '胸有成竹', meaning: '比喻做事之前已经有了周全的考虑和把握。' },
+                { idiom: '望梅止渴', meaning: '比喻用空想来安慰自己。' },
+                { idiom: '自相矛盾', meaning: '比喻说话或做事前后不一致、互相抵触。' },
+                { idiom: '杯弓蛇影', meaning: '比喻因疑神疑鬼而引起不必要的恐惧。' },
+                { idiom: '愚公移山', meaning: '比喻有坚定的意志，不怕困难，坚持不懈。' },
+                { idiom: '精卫填海', meaning: '比喻意志坚定、不畏艰难、奋斗不息。' },
+                { idiom: '开天辟地', meaning: '比喻前所未有、创建了宏伟的事业。' },
+                { idiom: '闻鸡起舞', meaning: '比喻有志之士奋发努力，刻苦锻炼。' },
+                { idiom: '悬梁刺股', meaning: '形容刻苦学习，用极端方式防止自己打瞌睡。' },
+                { idiom: '凿壁偷光', meaning: '比喻家境贫寒却刻苦读书，想方设法获取知识。' },
+                { idiom: '程门立雪', meaning: '比喻尊师重道，诚心求教。' },
+                { idiom: '铁杵磨针', meaning: '比喻只要有恒心、有毅力，再难的事也能做成。' },
+                { idiom: '水滴石穿', meaning: '比喻力量虽小，只要坚持不懈，就能达到目的。' },
+                { idiom: '坚持不懈', meaning: '坚持到底，毫不松懈。' },
+                { idiom: '持之以恒', meaning: '有恒心地长期坚持下去。' },
+                { idiom: '专心致志', meaning: '一心一意，集中全部精力。' },
+                { idiom: '聚精会神', meaning: '形容注意力高度集中。' },
+                { idiom: '废寝忘食', meaning: '形容非常专心努力，顾不上吃饭睡觉。' },
+                { idiom: '手不释卷', meaning: '形容勤奋读书，书本不离手。' },
+                { idiom: '如饥似渴', meaning: '形容要求非常迫切，像饿了渴了需要饮食一样。' },
+                { idiom: '博览群书', meaning: '广泛地阅读各种书籍。' },
+                { idiom: '学而不厌', meaning: '学习从不感到满足，形容勤奋好学。' },
+                { idiom: '诲人不倦', meaning: '教导别人从不感到疲倦，形容耐心教育。' },
+                { idiom: '温故知新', meaning: '温习旧的知识，能从中获得新的理解和体会。' },
+                { idiom: '举一反三', meaning: '比喻从一件事类推而知道许多事情，善于触类旁通。' },
+                { idiom: '触类旁通', meaning: '掌握了某一事物的规律，就能推知同类事物。' },
+                { idiom: '融会贯通', meaning: '把各方面的知识或道理融合起来，得到透彻的理解。' },
+                { idiom: '循序渐进', meaning: '按照一定的步骤逐渐深入或提高。' },
+                { idiom: '日积月累', meaning: '长时间不断地积累。' },
+                { idiom: '积少成多', meaning: '一点一滴地积累，就会从少变多。' },
+                { idiom: '锲而不舍', meaning: '比喻做事有恒心、有毅力，坚持不懈。' },
+                { idiom: '异想天开', meaning: '形容想法非常离奇、不切实际。' },
+                { idiom: '异口同声', meaning: '不同的人说出同样的话，形容意见一致。' },
+                { idiom: '五光十色', meaning: '形容色彩鲜艳、式样繁多。' },
+                { idiom: '七嘴八舌', meaning: '形容人多嘴杂，议论纷纷。' },
+                { idiom: '九牛一毛', meaning: '比喻极大数量中微不足道的一部分。' },
+                { idiom: '百发百中', meaning: '形容射击、投篮等非常准确，也比喻做事有充分把握。' },
+                { idiom: '千变万化', meaning: '形容变化极多、无穷无尽。' },
+                { idiom: '万紫千红', meaning: '形容百花齐放、色彩艳丽的景象。' },
+                { idiom: '兴高采烈', meaning: '形容兴致很高、精神饱满、情绪热烈。' },
+                { idiom: '欢天喜地', meaning: '形容非常高兴、快乐。' },
+                { idiom: '眉开眼笑', meaning: '形容高兴愉快、满脸笑容的样子。' },
+                { idiom: '心花怒放', meaning: '形容内心非常高兴，像花朵盛开一样。' },
+                { idiom: '垂头丧气', meaning: '形容因失败或不顺利而情绪低落、萎靡不振。' },
+                { idiom: '无精打采', meaning: '形容没有精神、提不起劲头的样子。' },
+                { idiom: '目瞪口呆', meaning: '形容因吃惊或害怕而愣住、说不出话的样子。' },
+                { idiom: '惊慌失措', meaning: '形容害怕紧张得不知如何是好。' },
+                { idiom: '提心吊胆', meaning: '形容非常担心、害怕，心里不踏实。' },
+                { idiom: '坐立不安', meaning: '形容心情焦躁或紧张，无法安静下来。' },
+                { idiom: '胆大心细', meaning: '做事勇敢果断，同时又细致谨慎。' },
+                { idiom: '眼高手低', meaning: '眼界高、要求高，但实际能力跟不上。' },
+                { idiom: '脚踏实地', meaning: '比喻做事踏实认真，不浮夸。' },
+                { idiom: '任劳任怨', meaning: '做事不辞辛苦、不怕抱怨。' },
+                { idiom: '全力以赴', meaning: '用全部的力量和精力去做某事。' },
+                { idiom: '半途而废', meaning: '事情做到一半就放弃了，比喻做事不能坚持到底。' },
+                { idiom: '前功尽弃', meaning: '以前的努力全部白费了。' },
+                { idiom: '事半功倍', meaning: '花一半的力气取得加倍的效果，形容效率高。' },
+                { idiom: '事倍功半', meaning: '花加倍的力气只取得一半的效果，形容效率低。' },
+                { idiom: '取长补短', meaning: '吸取别人的长处来弥补自己的短处。' },
+                { idiom: '扬长避短', meaning: '发挥自己的长处，避开自己的短处。' },
+                { idiom: '见多识广', meaning: '见过的多，知道的广，形容阅历丰富、知识渊博。' },
+                { idiom: '耳闻目睹', meaning: '亲耳听到、亲眼看到。' },
+                { idiom: '独一无二', meaning: '只有这一个，没有可以相比的。' },
+                { idiom: '无与伦比', meaning: '没有什么能比得上的，形容非常出色。' },
+                { idiom: '名列前茅', meaning: '名字排在前面，形容成绩优异。' },
+                { idiom: '出类拔萃', meaning: '超出同类之上，形容非常优秀突出。' },
+                { idiom: '鹤立鸡群', meaning: '比喻一个人的才能或仪表在群体中非常突出。' },
+                { idiom: '筚路蓝缕', meaning: '比喻创业的艰难与辛苦。' },
+                { idiom: '栉风沐雨', meaning: '形容不辞辛劳、四处奔波。' },
+                { idiom: '焚膏继晷', meaning: '形容夜以继日地勤奋学习或工作。' },
+                { idiom: '宵衣旰食', meaning: '天不亮就穿衣起床，天黑了才吃饭，形容勤于政务。' },
+                { idiom: '踵事增华', meaning: '在前人事业的基础上再增添光彩。' },
+                { idiom: '擢发难数', meaning: '比喻罪行多得数不清。' },
+                { idiom: '投鼠忌器', meaning: '比喻做事有所顾忌，不敢放手去做。' },
+                { idiom: '饮鸩止渴', meaning: '比喻用有害的办法来解决眼前的困难。' },
+                { idiom: '螳臂当车', meaning: '比喻不自量力，妄图阻挡强大的事物。' },
+                { idiom: '蚍蜉撼树', meaning: '比喻力量微小却想动摇强大的事物，自不量力。' },
+                { idiom: '探骊得珠', meaning: '比喻写文章抓住了要领，或得到了精华。' },
+                { idiom: '含英咀华', meaning: '比喻仔细品味、领会文章的精华。' },
+                { idiom: '鞭辟入里', meaning: '形容分析透彻深刻，切中要害。' },
+                { idiom: '高屋建瓴', meaning: '比喻居高临下、势不可挡的有利形势。' },
+                { idiom: '正本清源', meaning: '从根本上整顿清理，彻底解决问题。' },
+                { idiom: '革故鼎新', meaning: '破除旧的，建立新的。' },
+                { idiom: '钟灵毓秀', meaning: '形容美好的自然环境孕育出优秀的人物。' },
+                { idiom: '沧海桑田', meaning: '比喻世事变化巨大。' },
+                { idiom: '白云苍狗', meaning: '比喻世事变幻无常。' },
+                { idiom: '曲高和寡', meaning: '比喻言论或作品过于高深，能理解的人很少。' },
+            ];
+
+            // ==================== 游戏状态 ====================
+            let currentIdiom = null;
+            let blankPositions = [];
+            let correctChars = [];
+            let hintUsed = false;
+            let answered = false;
+            let totalScore = 0;
+            let correctCount = 0;
+            let totalCount = 0;
+            let comboCount = 0;
+            let inputElements = [];
+
+            // DOM 引用
+            const welcomeScreen = document.getElementById('welcomeScreen');
+            const mainContainer = document.getElementById('mainContainer');
+            const btnStart = document.getElementById('btnStart');
+            const idiomDisplay = document.getElementById('idiomDisplay');
+            const feedbackMsg = document.getElementById('feedbackMsg');
+            const meaningText = document.getElementById('meaningText');
+            const btnSubmit = document.getElementById('btnSubmit');
+            const btnHint = document.getElementById('btnHint');
+            const btnSkip = document.getElementById('btnSkip');
+            const btnNext = document.getElementById('btnNext');
+            const btnReset = document.getElementById('btnReset');
+            const comboBadge = document.getElementById('comboBadge');
+            const totalScoreEl = document.getElementById('totalScore');
+            const correctCountEl = document.getElementById('correctCount');
+            const totalCountEl = document.getElementById('totalCount');
+
+            // ==================== 工具函数 ====================
+            function getRandomIdiom() {
+                const idx = Math.floor(Math.random() * idiomBank.length);
+                return { ...idiomBank[idx] };
+            }
+
+            function getRandomBlankPositions() {
+                const positions = [0, 1, 2, 3];
+                for (let i = positions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [positions[i], positions[j]] = [positions[j], positions[i]];
+                }
+                const result = [positions[0], positions[1]];
+                result.sort((a, b) => a - b);
+                return result;
+            }
+
+            function isChineseChar(char) {
+                return /^[\u4e00-\u9fff]$/.test(char);
+            }
+
+            function extractFirstChinese(str) {
+                const match = str.match(/[\u4e00-\u9fff]/);
+                return match ? match[0] : '';
+            }
+
+            // ==================== 核心逻辑 ====================
+            function loadNewQuestion() {
+                answered = false;
+                hintUsed = false;
+                inputElements = [];
+                feedbackMsg.className = 'feedback-msg';
+                feedbackMsg.textContent = '';
+                meaningText.className = 'meaning-text';
+                meaningText.innerHTML = '';
+                btnSubmit.disabled = true;
+                btnHint.classList.remove('used');
+                btnHint.disabled = false;
+                btnNext.style.display = 'none';
+                btnSkip.style.display = 'inline-block';
+                btnSubmit.style.display = 'inline-block';
+                btnHint.style.display = 'inline-block';
+
+                currentIdiom = getRandomIdiom();
+                blankPositions = getRandomBlankPositions();
+                correctChars = [
+                    currentIdiom.idiom[blankPositions[0]],
+                    currentIdiom.idiom[blankPositions[1]],
+                ];
+
+                idiomDisplay.innerHTML = '';
+                const idiomChars = currentIdiom.idiom.split('');
+                for (let i = 0; i < 4; i++) {
+                    if (blankPositions.includes(i)) {
+                        const slotWrapper = document.createElement('span');
+                        slotWrapper.className = 'idiom-input-slot';
+                        const inputEl = document.createElement('input');
+                        inputEl.type = 'text';
+                        inputEl.autocomplete = 'off';
+                        inputEl.autocorrect = 'off';
+                        inputEl.autocapitalize = 'off';
+                        inputEl.spellcheck = false;
+                        inputEl.setAttribute('data-position', i);
+                        inputEl.setAttribute('data-blank-index', blankPositions.indexOf(i));
+                        inputEl.addEventListener('input', function(e) {
+                            if (e.isComposing) return;
+                            handleInputChange(e.target);
+                        });
+                        inputEl.addEventListener('compositionend', function(e) {
+                            handleInputChange(e.target);
+                        });
+                        inputEl.addEventListener('keydown', function(e) {
+                            handleKeyDown(e, inputEl);
+                        });
+                        inputEl.addEventListener('focus', function() {
+                            if (answered) return;
+                            inputEl.select();
+                        });
+                        slotWrapper.appendChild(inputEl);
+                        idiomDisplay.appendChild(slotWrapper);
+                        inputElements.push(inputEl);
+                    } else {
+                        const charSpan = document.createElement('span');
+                        charSpan.className = 'idiom-char';
+                        charSpan.textContent = idiomChars[i];
+                        idiomDisplay.appendChild(charSpan);
+                    }
+                }
+
+                if (inputElements.length >= 1 && inputElements[0]) {
+                    setTimeout(() => {
+                        inputElements[0].focus();
+                    }, 150);
+                }
+
+                updateScoreDisplay();
+            }
+
+            function handleInputChange(inputEl) {
+                if (answered) return;
+                const rawValue = inputEl.value;
+                const firstChinese = extractFirstChinese(rawValue);
+                if (firstChinese) {
+                    inputEl.value = firstChinese;
+                    const blankIndex = parseInt(inputEl.getAttribute('data-blank-index'));
+                    if (blankIndex === 0 && inputElements.length >= 2 && inputElements[1]) {
+                        if (!inputElements[1].value || !extractFirstChinese(inputElements[1].value)) {
+                            setTimeout(() => {
+                                inputElements[1].focus();
+                                inputElements[1].select();
+                            }, 80);
+                        }
+                    }
+                } else if (rawValue.length > 0) {
+                    inputEl.value = '';
+                }
+                updateSubmitButtonState();
+            }
+
+            function handleKeyDown(e, inputEl) {
+                if (answered) return;
+                const blankIndex = parseInt(inputEl.getAttribute('data-blank-index'));
+
+                if (e.key === 'Backspace') {
+                    if (!inputEl.value || !extractFirstChinese(inputEl.value)) {
+                        if (blankIndex === 1 && inputElements.length >= 1 && inputElements[0]) {
+                            e.preventDefault();
+                            inputElements[0].value = '';
+                            inputElements[0].focus();
+                            updateSubmitButtonState();
+                        }
+                    }
+                }
+
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (!answered && areBothInputsFilled()) {
+                        submitAnswer();
+                    }
+                }
+
+                if (e.key === 'ArrowLeft' && inputEl.selectionStart === 0) {
+                    if (blankIndex === 1 && inputElements.length >= 1 && inputElements[0]) {
+                        e.preventDefault();
+                        inputElements[0].focus();
+                        inputElements[0].setSelectionRange(0, inputElements[0].value.length);
+                    }
+                }
+
+                if (e.key === 'ArrowRight' && inputEl.selectionStart === inputEl.value.length) {
+                    if (blankIndex === 0 && inputElements.length >= 2 && inputElements[1]) {
+                        e.preventDefault();
+                        inputElements[1].focus();
+                        inputElements[1].setSelectionRange(0, inputElements[1].value.length);
+                    }
+                }
+            }
+
+            function areBothInputsFilled() {
+                if (inputElements.length < 2) return false;
+                const v1 = extractFirstChinese(inputElements[0].value || '');
+                const v2 = extractFirstChinese(inputElements[1].value || '');
+                return v1 !== '' && v2 !== '';
+            }
+
+            function updateSubmitButtonState() {
+                if (answered) {
+                    btnSubmit.disabled = true;
+                    return;
+                }
+                btnSubmit.disabled = !areBothInputsFilled();
+            }
+
+            function submitAnswer() {
+                if (answered) return;
+                if (!areBothInputsFilled()) return;
+                answered = true;
+
+                const userChar1 = extractFirstChinese(inputElements[0].value || '');
+                const userChar2 = extractFirstChinese(inputElements[1].value || '');
+                const isCorrect = (userChar1 === correctChars[0] && userChar2 === correctChars[1]);
+
+                if (isCorrect) {
+                    inputElements[0].classList.add('correct');
+                    inputElements[1].classList.add('correct');
+                } else {
+                    inputElements[0].classList.add('wrong');
+                    inputElements[1].classList.add('wrong');
+                }
+                inputElements.forEach(el => { el.disabled = true;
+                    el.readOnly = true; });
+
+                let earnedScore = 0;
+                if (isCorrect) {
+                    earnedScore = hintUsed ? 5 : 10;
+                    totalScore += earnedScore;
+                    correctCount++;
+                    comboCount++;
+                } else {
+                    comboCount = 0;
+                }
+                totalCount++;
+
+                showFeedback(isCorrect, earnedScore);
+                showMeaning();
+
+                btnSubmit.disabled = true;
+                btnSubmit.style.display = 'none';
+                btnHint.disabled = true;
+                btnHint.classList.add('used');
+                btnSkip.style.display = 'none';
+                btnNext.style.display = 'inline-block';
+                btnNext.focus();
+
+                updateScoreDisplay();
+                if (comboCount >= 3) {
+                    updateComboBadge(true);
+                }
+            }
+
+            function showFeedback(isCorrect, earnedScore) {
+                feedbackMsg.className = 'feedback-msg visible';
+                if (isCorrect) {
+                    feedbackMsg.classList.add('success');
+                    if (hintUsed) {
+                        feedbackMsg.textContent = `✅ 正确！+${earnedScore} 分（使用了提示）`;
+                    } else if (comboCount >= 5) {
+                        feedbackMsg.textContent = `🌟 太棒了！+${earnedScore} 分 | 连击×${comboCount}！`;
+                    } else if (comboCount >= 3) {
+                        feedbackMsg.textContent = `👍 很好！+${earnedScore} 分 | 连击×${comboCount}`;
+                    } else {
+                        feedbackMsg.textContent = `✅ 正确！+${earnedScore} 分`;
+                    }
+                } else {
+                    feedbackMsg.classList.add('fail');
+                    feedbackMsg.textContent = `❌ 不对哦～正确答案是「${correctChars[0]}」和「${correctChars[1]}」`;
+                }
+            }
+
+            function showMeaning() {
+                meaningText.className = 'meaning-text visible';
+                meaningText.innerHTML =
+                    `<span class="label-tag">📖 释义：</span>${currentIdiom.meaning}`;
+            }
+
+            function useHint() {
+                if (answered || hintUsed) return;
+                hintUsed = true;
+                btnHint.classList.add('used');
+                btnHint.disabled = true;
+                showMeaning();
+                feedbackMsg.className = 'feedback-msg visible info';
+                feedbackMsg.textContent = '💡 已显示释义，答对可得5分';
+                setTimeout(() => {
+                    if (feedbackMsg.textContent.includes('已显示释义')) {
+                        feedbackMsg.className = 'feedback-msg';
+                        feedbackMsg.textContent = '';
+                    }
+                }, 2800);
+            }
+
+            function skipQuestion() {
+                if (answered) return;
+                answered = true;
+                comboCount = 0;
+                totalCount++;
+
+                inputElements.forEach((el, idx) => {
+                    el.value = correctChars[idx];
+                    el.classList.add('wrong');
+                    el.disabled = true;
+                    el.readOnly = true;
+                });
+
+                feedbackMsg.className = 'feedback-msg visible info';
+                feedbackMsg.textContent = `⏭ 已跳过，答案是「${correctChars[0]}」和「${correctChars[1]}」`;
+                showMeaning();
+                updateScoreDisplay();
+                updateComboBadge(false);
+
+                btnSubmit.disabled = true;
+                btnSubmit.style.display = 'none';
+                btnHint.disabled = true;
+                btnHint.classList.add('used');
+                btnSkip.style.display = 'none';
+                btnNext.style.display = 'inline-block';
+                btnNext.focus();
+            }
+
+            function nextQuestion() {
+                inputElements.forEach(el => {
+                    el.classList.remove('correct', 'wrong');
+                });
+                feedbackMsg.className = 'feedback-msg';
+                feedbackMsg.textContent = '';
+                meaningText.className = 'meaning-text';
+                meaningText.innerHTML = '';
+                updateComboBadge(false);
+                loadNewQuestion();
+            }
+
+            function updateScoreDisplay() {
+                totalScoreEl.textContent = totalScore;
+                correctCountEl.textContent = correctCount;
+                totalCountEl.textContent = totalCount;
+                totalScoreEl.classList.add('combo-active');
+                setTimeout(() => totalScoreEl.classList.remove('combo-active'), 600);
+            }
+
+            function updateComboBadge(showFire) {
+                if (comboCount >= 3) {
+                    comboBadge.textContent = `🔥 连击×${comboCount}`;
+                    comboBadge.classList.add('visible');
+                    if (showFire) {
+                        comboBadge.classList.remove('fire');
+                        void comboBadge.offsetWidth;
+                        comboBadge.classList.add('fire');
+                    }
+                    if (comboCount >= 8) {
+                        comboBadge.textContent = `🏆 连击×${comboCount}！大师！`;
+                    } else if (comboCount >= 5) {
+                        comboBadge.textContent = `🌟 连击×${comboCount}！太棒了！`;
+                    }
+                } else {
+                    comboBadge.classList.remove('visible', 'fire');
+                    comboBadge.textContent = '🔥 连击×0';
+                }
+            }
+
+            function resetGame() {
+                totalScore = 0;
+                correctCount = 0;
+                totalCount = 0;
+                comboCount = 0;
+                answered = false;
+                hintUsed = false;
+                inputElements = [];
+                currentIdiom = null;
+                blankPositions = [];
+                correctChars = [];
+
+                feedbackMsg.className = 'feedback-msg';
+                feedbackMsg.textContent = '';
+                meaningText.className = 'meaning-text';
+                meaningText.innerHTML = '';
+                updateComboBadge(false);
+                updateScoreDisplay();
+                btnNext.style.display = 'none';
+                btnSubmit.style.display = 'inline-block';
+                btnHint.style.display = 'inline-block';
+                btnSkip.style.display = 'inline-block';
+                btnSubmit.disabled = true;
+                btnHint.classList.remove('used');
+                btnHint.disabled = false;
+
+                loadNewQuestion();
+            }
+
+            // ==================== 欢迎页面切换 ====================
+            function startGame() {
+                welcomeScreen.classList.add('hidden');
+                mainContainer.classList.add('visible');
+                // 初始化游戏
+                resetGame();
+                // 聚焦第一个输入框
+                setTimeout(() => {
+                    if (inputElements.length > 0 && inputElements[0]) {
+                        inputElements[0].focus();
+                    }
+                }, 300);
+            }
+
+            // ==================== 事件绑定 ====================
+            btnStart.addEventListener('click', startGame);
+            btnSubmit.addEventListener('click', submitAnswer);
+            btnHint.addEventListener('click', useHint);
+            btnSkip.addEventListener('click', skipQuestion);
+            btnNext.addEventListener('click', nextQuestion);
+            btnReset.addEventListener('click', resetGame);
+
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter' && !answered && areBothInputsFilled() && mainContainer
+                    .classList.contains('visible')) {
+                    e.preventDefault();
+                    submitAnswer();
+                }
+            });
+
+            // 初始状态：显示欢迎页，隐藏游戏容器
+            // 通过CSS初始状态控制，无需额外操作
+            console.log('📚 成语填空小挑战已就绪！点击"开始挑战"进入游戏。');
+        })();
+    </script>
+</body>
+</html>
